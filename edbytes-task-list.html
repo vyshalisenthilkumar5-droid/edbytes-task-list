@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Task List</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 16px;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eaf1ff,#f8faff);color:#17233d}
+main{width:min(100%,620px);margin:30px auto;padding:30px;background:#fff;border-radius:20px;box-shadow:0 12px 35px rgba(28,54,100,.12)}
+.eyebrow{margin:0 0 8px;color:#4169c8;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.4rem)}.hint{margin:0 0 24px;color:#66738b}
+form{display:flex;gap:10px}input{flex:1;min-width:0;padding:13px 14px;border:1px solid #cbd5e6;border-radius:10px;font:inherit;outline:none}
+input:focus{border-color:#4169c8;box-shadow:0 0 0 3px #e5edff}
+button{padding:12px 17px;border:0;border-radius:10px;background:#244eb5;color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#183d98}
+h2{margin:28px 0 12px;font-size:1.15rem}ul{margin:0;padding:0;list-style:none}
+li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:12px 14px;border:1px solid #e1e7f1;border-radius:10px;overflow-wrap:anywhere}
+li span{flex:1}li button{flex:0 0 auto;padding:8px 11px;background:#fff0f0;color:#b4232c;font-size:.9rem}li button:hover{background:#ffdddd}
+#message{min-height:24px;margin:14px 0 0;color:#4169c8;font-size:.92rem}.empty{color:#77839a;text-align:center;padding:18px 8px}
+footer{margin-top:22px;color:#8490a5;text-align:center;font-size:.82rem}button:focus-visible{outline:3px solid #8ba9f5;outline-offset:3px}
+@media(max-width:480px){body{padding:12px}main{margin:18px auto;padding:22px 17px}form{flex-direction:column}form button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Daily planner</p><h1>My Task List</h1>
+<p class="hint">Add your tasks and keep track of what you need to do.</p>
+<form id="form"><input id="text" type="text" maxlength="200" placeholder="Enter a task..." aria-label="Task"><button type="submit">Add Task</button></form>
+<h2>My Tasks</h2><ul id="list"></ul><p id="message" role="status" aria-live="polite"></p>
+<footer>Tasks are saved in this browser on this device.</footer>
+</main>
+<script>
+const list=document.getElementById('list'),input=document.getElementById('text'),message=document.getElementById('message');
+let tasks=[];
+try{const saved=JSON.parse(localStorage.getItem('practice-tasks')||'[]');if(Array.isArray(saved))tasks=saved.filter(x=>typeof x==='string');}catch(error){tasks=[];}
+function save(){try{localStorage.setItem('practice-tasks',JSON.stringify(tasks));return true;}catch(error){message.textContent='Could not save tasks in this browser.';return false;}}
+function render(){list.replaceChildren();if(tasks.length===0){const empty=document.createElement('li');empty.className='empty';empty.textContent='No tasks yet. Add your first task above!';list.append(empty);return;}
+tasks.forEach((task,index)=>{const row=document.createElement('li'),taskText=document.createElement('span'),button=document.createElement('button');taskText.textContent=task;button.type='button';button.textContent='Delete';button.setAttribute('aria-label','Delete '+task);button.addEventListener('click',()=>{tasks.splice(index,1);save();render();message.textContent='Task deleted.';});row.append(taskText,button);list.append(row);});}
+document.getElementById('form').addEventListener('submit',event=>{event.preventDefault();const task=input.value.trim();if(!task){message.textContent='Please enter a task before adding.';input.focus();return;}tasks.push(task);save();render();input.value='';message.textContent='Task added and saved.';input.focus();});
+render();
+</script>
+</body>
+</html>
